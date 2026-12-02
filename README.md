@@ -15,7 +15,7 @@ publiées depuis. Le corpus exclut :
 
 - les recommandations suspendues par la HAS et celles qui ne sont plus publiées sur son site ;
 - les documents qui ne sont pas des recommandations (communiqués de presse, décisions du collège, notes de cadrage) ;
-- les recommandations seulement labellisées par la HAS, dont le texte appartient à une société savante.
+- les recommandations labellisées par la HAS dont le texte n'est publié que par la société savante, et non sur has-sante.fr (cas de l'acné, texte de la SFD). Une recommandation labellisée ou coproduite dont le texte est publié sur has-sante.fr reste dans le corpus.
 
 Le détail des documents écartés ou remplacés par rapport à la liste de départ est dans
 `exclus.csv`.
@@ -46,7 +46,7 @@ Dépendance : `docling` (testé avec la version 2.69).
 - `exclus.csv` : les documents écartés ou remplacés, avec la raison.
 - `documents/` : le corpus à charger dans l'agent ou à publier.
 
-Chaque fichier de `documents/` commence par un en-tête au format de `corpus-colette` :
+Chaque fichier de `documents/` commence par un en-tête au format de [`corpus-colette`](https://github.com/bayesimpact/health-dataset/tree/main/corpus-colette) :
 
 ```yaml
 type: resource
