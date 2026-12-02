@@ -1,0 +1,5 @@
+pdf/
+md/
+*.log
+build.out
+convert.out
