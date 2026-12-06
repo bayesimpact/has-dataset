@@ -2,8 +2,9 @@
 
     python3 scripts/inventory.py chemin/vers/AllPublications.json > inventaire.md
 
-Deux listes : les recommandations présentes (intitulé de la page HAS et année de la
-recommandation, d'après dates.csv), puis les recommandations écartées et leur raison
+Trois listes : les recommandations présentes (intitulé de la page HAS et année de la
+recommandation, d'après dates.csv), les fiches Bon usage du médicament et fiches pertinence
+présentes, puis les recommandations écartées et leur raison
 (exclus.csv, dont la page n'a aucun document dans le corpus). Les métadonnées open data donnent
 l'intitulé des pages écartées. À régénérer à chaque changement du corpus.
 """
@@ -26,15 +27,20 @@ def reason(text: str) -> str:
 
 
 def main(source: Path) -> None:
-    titles = {p["id"]: p["title"] for p in json.load(open(source))}
+    pubs = json.load(open(source))
+    titles = {p["id"]: p["title"] for p in pubs}
+    classes = {p["id"]: p["class"] for p in pubs}
     rows = list(csv.DictReader(open(ROOT / "manifeste.csv")))
     dates = {r["fichier"]: r["guidelineDate"] for r in csv.DictReader(open(ROOT / "dates.csv"))}
 
     years: dict[str, set[str]] = {}
+    fiches: dict[str, set[str]] = {}
     for r in rows:
-        years.setdefault(r["item"].strip(), set())
+        page = r["fichier"].split("__")[0]
+        target = years if classes.get(page, "RecommandationsProfessionnelles") == "RecommandationsProfessionnelles" else fiches
+        target.setdefault(r["item"].strip(), set())
         if dates.get(r["fichier"]):
-            years[r["item"].strip()].add(dates[r["fichier"]][:4])
+            target[r["item"].strip()].add(dates[r["fichier"]][:4])
 
     present_pages = {r["fichier"].split("__")[0] for r in rows}
     excluded: dict[str, str] = {}
@@ -48,6 +54,11 @@ def main(source: Path) -> None:
     print(f"### Recommandations présentes dans le corpus ({len(years)})")
     for item in sorted(years, key=str.lower):
         year = max(years[item]) if years[item] else ""
+        print(f"- {item} ({year})" if year else f"- {item}")
+    print()
+    print(f"### Fiches Bon usage du médicament et fiches pertinence présentes dans le corpus ({len(fiches)})")
+    for item in sorted(fiches, key=str.lower):
+        year = max(fiches[item]) if fiches[item] else ""
         print(f"- {item} ({year})" if year else f"- {item}")
     print()
     print(f"### Recommandations exclues du corpus ({len(excluded)})")

@@ -17,6 +17,10 @@ Règle :
 - les lignes du manifeste existant sont gardées telles quelles (même nom de fichier), pour ne pas
   reconvertir ce qui l'est déjà : le script part toujours du manifeste.csv versionné.
 
+S'y ajoutent, depuis le 04/12/2026, les fiches Bon usage du médicament (classe
+`EvaluationDesTechnologiesDeSante`) et les fiches pertinence (classe `EvaluationDesPratiques`), avec
+leur argumentaire ou rapport d'élaboration.
+
 Écrit manifeste.csv, ajoute à dates.csv la date de publication des nouvelles pages (les pages HAS
 sont derrière une vérification anti-robot depuis le 02/12, fetch_dates.py ne passe plus), et
 écrit a_verifier.csv : les pages sans aucun PDF retenu, à regarder à la main.
@@ -43,6 +47,12 @@ DROP = re.compile(
     re.I,
 )
 PAGE_OUT = re.compile(r"note de cadrage|abrog[ée]e|retir[ée]e|suspendue", re.I)
+BUM = re.compile(r"fiche bum|\bbum\b|fiche (de )?bon usage|bon usage du m[ée]dicament", re.I)
+PERTINENCE = re.compile(r"fiche.{0,25}pertinence|pertinence.{0,80}fiche", re.I)
+ELABORATION = re.compile(r"argumentaire|rapport d.?[ée]laboration", re.I)
+FICHE_OUT = re.compile(r"cadrage|annexe|protocole d.?[ée]tude|[ée]tude de l.impact|infographie|affiche|"
+                       r"parents|patient|note m[ée]thodologique|probl[ée]matique|groupe de lecture|revue|outil",
+                       re.I)
 
 # Pages dont aucun titre de PDF ne passe la règle : le texte retenu, choisi à la main le 04/12/2026
 # (début du titre du PDF). L'acné (c_2040322) reste dehors : label, texte publié par la SFD.
@@ -93,6 +103,28 @@ def main(source: Path) -> None:
         if not kept and not any(r["fichier"].startswith(page["id"] + "__") for r in rows):
             review.append({"page": page["id"], "titre": page["title"],
                            "pdf": " | ".join(l["title"] for l in pdfs)})
+            continue
+        for link in kept:
+            if link["id"] in seen or link["id"] in excluded:
+                continue
+            seen.add(link["id"])
+            fichier = f"{page['id']}__{link['id']}__{slug(link['title'])}.pdf"
+            rows.append({"titre": link["title"], "item": page["title"], "fichier": fichier,
+                         "url": link["resolvedUrl"]})
+            new_dates.append([fichier, page["id"], page["publicationDate"][:10],
+                              "publicationDate (open data HAS)"])
+
+    # Fiches hors recommandations, ajoutées le 04/12/2026 sur décision de Vincent : les fiches Bon
+    # usage du médicament (classe EvaluationDesTechnologiesDeSante) et les fiches pertinence
+    # (classe EvaluationDesPratiques), avec leur argumentaire ou rapport d'élaboration.
+    for page in sorted(pubs, key=lambda p: p["title"].lower()):
+        pdfs = [l for l in page["documentLinkSet"] if l.get("resolvedUrl", "").lower().endswith(".pdf")]
+        if page["class"] == "EvaluationDesTechnologiesDeSante":
+            kept = [l for l in pdfs if BUM.search(l["title"]) and not FICHE_OUT.search(l["title"])]
+        elif page["class"] == "EvaluationDesPratiques" and any(PERTINENCE.search(l["title"]) for l in pdfs):
+            kept = [l for l in pdfs if (PERTINENCE.search(l["title"]) or ELABORATION.search(l["title"]))
+                    and not FICHE_OUT.search(l["title"])]
+        else:
             continue
         for link in kept:
             if link["id"] in seen or link["id"] in excluded:

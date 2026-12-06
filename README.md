@@ -1,8 +1,12 @@
 # Corpus HAS : recommandations de bonne pratique
 
-934 documents de la Haute Autorité de santé (textes de recommandations, argumentaires, fiches
-mémo, synthèses, rapports d'élaboration, RBPP de l'ANESM) couvrant 396 recommandations de bonne
-pratique, convertis en Markdown pour le RAG.
+989 documents de la Haute Autorité de santé, convertis en Markdown pour le RAG :
+
+- 934 documents (textes de recommandations, argumentaires, fiches mémo, synthèses, rapports
+  d'élaboration, RBPP de l'ANESM) couvrant 396 recommandations de bonne pratique ;
+- 55 documents couvrant 38 fiches qui ne sont pas des recommandations de bonne pratique mais
+  servent la même pratique : fiches Bon usage du médicament (BUM) et fiches pertinence, avec leur
+  argumentaire ou rapport d'élaboration (ajoutées le 4 décembre 2026).
 
 **Dernière mise à jour du corpus : 30 novembre 2026**, date des métadonnées open data de la HAS
 sur lesquelles la liste est construite. La date de chaque recommandation est dans `dates.csv` et
@@ -13,7 +17,9 @@ autres.
 C'est donc une photographie : les recommandations publiées ou retirées par la HAS après cette
 date n'y sont pas. La liste vient des [métadonnées des publications de la HAS](https://www.data.gouv.fr/fr/datasets/metadonnees-des-publications-de-la-has-1/)
 (Licence Ouverte 2.0), par `scripts/build_manifest.py` : une recommandation est une page de classe
-`RecommandationsProfessionnelles`, et dans chaque page on garde les PDF du texte. Le corpus exclut :
+`RecommandationsProfessionnelles`, et dans chaque page on garde les PDF du texte. S'y ajoutent les
+fiches BUM des pages de classe `EvaluationDesTechnologiesDeSante` et les fiches pertinence des pages
+de classe `EvaluationDesPratiques`. Le corpus exclut :
 
 - les recommandations suspendues, abrogées ou retirées par la HAS, et celles qui ne sont plus publiées sur son site ;
 - les documents qui ne sont pas le texte d'une recommandation (notes et lettres de cadrage, annexes, bibliographies, outils, décisions du collège, communiqués, avis des groupes de lecture) ;
@@ -52,7 +58,7 @@ Dépendance : `docling` (testé avec la version 2.69).
 
 ## Fichiers
 
-- `manifeste.csv` : les 934 documents retenus (titre, page HAS, nom de fichier, lien du PDF).
+- `manifeste.csv` : les 989 documents retenus (titre, page HAS, nom de fichier, lien du PDF).
 - `dates.csv` : la date de chaque document, et sa source (`guidelineDate` ou date de publication open data).
 - `exclus.csv` : les documents écartés ou remplacés, avec la raison.
 - `documents/` : le corpus à charger dans l'agent ou à publier.
